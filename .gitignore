@@ -1,0 +1,16 @@
+# Cache e checkpoints
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Ambiente local
+.venv/
+venv/
+.env
+.env.*
+
+# Chaves locais
+.ssh/
+*.pem
