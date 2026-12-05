@@ -1,10 +1,30 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 
 from app.esquemas import Diamante
 from app.previsao import prever_preco
 
 
 app = FastAPI(title="API de previsão de preço de diamantes")
+
+
+@app.exception_handler(RequestValidationError)
+async def responder_erro_de_entrada(
+    requisicao: Request, erro: RequestValidationError
+) -> JSONResponse:
+    """Retorna a lista de campos inválidos com o código HTTP 422.
+
+    :param requisicao: Requisição que contém os dados inválidos.
+    :param erro: Erro com os detalhes da validação do FastAPI.
+    :returns: JSON com a localização, a mensagem e o tipo de cada erro.
+    """
+    # Devolve os detalhes do erro sem repetir o valor enviado.
+    detalhes = [
+        {"loc": item["loc"], "msg": item["msg"], "type": item["type"]}
+        for item in erro.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": detalhes})
 
 
 @app.get("/health", summary="Verificar a API")

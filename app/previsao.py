@@ -9,6 +9,8 @@ PASTA_ARTEFATOS = Path(__file__).resolve().parents[1] / "artefatos"
 # Estes arquivos são carregados uma vez, quando a API inicia.
 processador = joblib.load(PASTA_ARTEFATOS / "processador.joblib")
 modelo = joblib.load(PASTA_ARTEFATOS / "modelo_random_forest.joblib")
+# A API prevê um diamante por vez. Uma thread evita o custo de abrir várias a cada pedido.
+modelo.set_params(n_jobs=1)
 
 
 def prever_preco(dados: dict[str, str | float]) -> float:
